@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Diálogo Surrealista — André Breton</title>
+<meta name="description" content="Exploración interactiva del diálogo surrealista según André Breton. Transforma conversaciones cotidianas en pensamiento parlante automático.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   VARIABLES — LIGHT PROJECTOR THEME
+   ============================================================ */
+:root {
+  --bg:              #f4efe6;
+  --bg-warm:         #faf5ec;
+  --panel-bg:        rgba(255,255,252,0.82);
+  --panel-border:    rgba(80,40,120,0.14);
+  --ink:             #1a0a2e;
+  --ink-dark:        #0f0520;
+  --ink-mid:         rgba(26,10,46,0.75);
+  --ink-soft:        rgba(26,10,46,0.5);
+  --ink-desc:        rgba(26,10,46,0.65);
+
+  --A:          #a31050;
+  --B:          #0a5f90;
+  --racional:   #3730a3;
+  --ecolalia:   #9a3412;
+  --ganser:     #065f46;
+  --soliloquio: #6b21a8;
+
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Space Grotesk', -apple-system, sans-serif;
+}
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes float-in {
+  from { opacity:0; transform:translateY(10px) scale(0.96); }
+  to   { opacity:1; transform:translateY(0) scale(1); }
+}
+@keyframes melt {
+  0%,100% { border-radius: 50%; transform: scaleY(1) scaleX(1); }
+  25%     { border-radius: 48% 52% 55% 45% / 60% 42% 58% 40%; transform: scaleY(1.04) scaleX(0.97); }
+  50%     { border-radius: 55% 45% 40% 60% / 45% 55% 50% 50%; transform: scaleY(0.96) scaleX(1.03); }
+  75%     { border-radius: 42% 58% 52% 48% / 55% 48% 52% 45%; transform: scaleY(1.02) scaleX(0.98); }
+}
+@keyframes avatar-float {
+  0%,100% { transform: translateY(0) rotate(0deg); }
+  33%     { transform: translateY(-3px) rotate(1.5deg); }
+  66%     { transform: translateY(2px) rotate(-1deg); }
+}
+@keyframes glow-pulse {
+  0%,100% { opacity:.65; }
+  50%     { opacity:1; }
+}
+@keyframes track-breathe {
+  0%,100% { height: 7px; }
+  50%     { height: 9px; }
+}
+@keyframes thumb-morph {
+  0%,100% { border-radius: 50%; }
+  25%     { border-radius: 45% 55% 60% 40%; }
+  50%     { border-radius: 60% 40% 45% 55%; }
+  75%     { border-radius: 40% 60% 55% 45%; }
+}
+@keyframes slider-glow {
+  0%,100% { filter: drop-shadow(0 0 3px currentColor); }
+  50%     { filter: drop-shadow(0 0 10px currentColor); }
+}
+@keyframes drip {
+  0%   { transform: scaleY(0) translateY(-4px); opacity: 0; }
+  30%  { transform: scaleY(1.2) translateY(0); opacity: 0.7; }
+  70%  { transform: scaleY(1) translateY(8px); opacity: 0.45; }
+  100% { transform: scaleY(0.6) translateY(16px); opacity: 0; }
+}
+@keyframes ornament-sway {
+  0%,100% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(2deg) scale(1.01); }
+}
+@keyframes particle-drift {
+  0%   { transform: translate(0,0) rotate(0deg); opacity: 0; }
+  15%  { opacity: 0.25; }
+  85%  { opacity: 0.15; }
+  100% { transform: translate(var(--dx,60px), var(--dy,-80px)) rotate(var(--rot,180deg)); opacity: 0; }
+}
+@keyframes nebula {
+  0%,100% { transform: translate(0,0) scale(1); }
+  33%     { transform: translate(20px,-14px) scale(1.04); }
+  66%     { transform: translate(-14px,10px) scale(0.97); }
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+html, body {
+  height: 100%;
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+/* ============================================================
+   BACKGROUND LAYERS
+   ============================================================ */
+.bg-art {
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+}
+.bg-art img {
+  width:100%; height:100%; object-fit:cover;
+  opacity:0.3; filter:saturate(0.6) brightness(1.08);
+}
+
+.nebula {
+  position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;
+}
+.n {
+  position:absolute; border-radius:50%; filter:blur(100px);
+  animation: nebula ease-in-out infinite;
+}
+.n1 { width:600px;height:500px;top:-150px;left:-100px;
+      background:radial-gradient(circle,rgba(180,140,220,.14) 0%,transparent 68%);
+      animation-duration:20s; }
+.n2 { width:550px;height:450px;top:5%;right:-150px;
+      background:radial-gradient(circle,rgba(80,160,200,.12) 0%,transparent 68%);
+      animation-duration:17s;animation-delay:-7s; }
+.n3 { width:450px;height:400px;bottom:-60px;left:30%;
+      background:radial-gradient(circle,rgba(200,120,160,.1) 0%,transparent 68%);
+      animation-duration:23s;animation-delay:-13s; }
+
+.surreal-particles {
+  position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;
+}
+.particle {
+  position:absolute; opacity:0;
+  animation: particle-drift linear infinite;
+  filter: drop-shadow(0 1px 4px rgba(80,40,120,.12));
+}
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.app {
+  position:relative; z-index:1;
+  display:grid;
+  grid-template-columns: 440px 1fr;
+  gap: 16px;
+  height: 100vh;
+  padding: 16px;
+}
+
+/* ============================================================
+   SURREALIST FRAMED PANELS
+   ============================================================ */
+.framed-panel {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* The surrealist border frame overlay */
+.frame-overlay {
+  position: absolute;
+  inset: -2px;
+  z-index: 10;
+  pointer-events: none;
+}
+.frame-overlay img {
+  width: 100%; height: 100%;
+  object-fit: fill;
+  opacity: 0.55;
+  filter: saturate(0.9);
+}
+
+/* Inner content panel */
+.panel-inner {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  background: var(--panel-bg);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow:
+    0 12px 40px -10px rgba(60,30,80,.1),
+    0 4px 12px -4px rgba(60,30,80,.06);
+}
+
+/* ============================================================
+   DIALOGUE PANEL
+   ============================================================ */
+.dialogue-panel-inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.dialogue-header-art {
+  width: 100%;
+  height: 120px;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+}
+.dialogue-header-art img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+  filter: brightness(1) saturate(1.1);
+}
+.dialogue-header-art::after {
+  content: "";
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 40px;
+  background: linear-gradient(transparent, var(--panel-bg));
+}
+
+.dialogue-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 8px 18px 14px;
+}
+
+.panel-label {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 8px;
+  font-style: italic;
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 4px;
+  background: rgba(80,40,120,.05);
+  border: 1px solid rgba(80,40,120,.1);
+  border-radius: 12px;
+  padding: 3px;
+  margin-bottom: 10px;
+}
+.tab {
+  flex:1;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-mid);
+  cursor: pointer;
+  transition: all .25s cubic-bezier(.2,.9,.3,1.2);
+}
+.tab.active {
+  background: linear-gradient(135deg, rgba(59,50,163,.12), rgba(107,33,168,.1));
+  color: var(--ink-dark);
+  box-shadow: 0 0 0 1px rgba(59,50,163,.16) inset, 0 2px 8px rgba(60,30,80,.06);
+}
+.tab:not(.active):hover {
+  background: rgba(80,40,120,.06);
+  color: var(--ink);
+}
+
+/* Dialogue scroll */
+.dialogue {
+  flex:1;
+  overflow-y:auto;
+  padding: 2px 4px 2px 2px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.dialogue::-webkit-scrollbar { width:3px; }
+.dialogue::-webkit-scrollbar-thumb { background:rgba(80,40,120,.18); border-radius:2px; }
+
+/* Bubble rows */
+.bubble-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  animation: float-in .45s cubic-bezier(.2,.9,.3,1.2) both;
+  animation-delay: var(--delay, 0ms);
+}
+.bubble-row.B { flex-direction: row-reverse; }
+
+/* Avatar */
+.avatar {
+  flex-shrink:0;
+  width:42px; height:42px;
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  position:relative;
+  overflow: hidden;
+  animation: avatar-float 6s ease-in-out infinite, melt 8s ease-in-out infinite;
+}
+.avatar img { width:100%; height:100%; object-fit:cover; border-radius:inherit; }
+.bubble-row.A .avatar {
+  border:2px solid rgba(163,16,80,.35);
+  box-shadow: 0 0 12px rgba(163,16,80,.12);
+}
+.bubble-row.B .avatar {
+  border:2px solid rgba(10,95,144,.3);
+  box-shadow: 0 0 12px rgba(10,95,144,.1);
+  animation-delay: -3s, -4s;
+}
+
+.bub-content { flex:1; min-width:0; }
+
+.who {
+  font-family: var(--font-display);
+  font-size:10.5px;
+  font-weight:700;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  display:block;
+  margin-bottom:2px;
+  font-style: italic;
+}
+.bubble-row.A .who { color:var(--A); }
+.bubble-row.B .who { color:var(--B); text-align:right; }
+
+/* Bubble — auto-sizing */
+.bub {
+  display: inline-block;
+  padding: 8px 13px 7px;
+  border-radius: 14px;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  line-height: 1.5;
+  border: 1px solid rgba(80,40,120,.1);
+  background: rgba(255,255,252,.7);
+  position:relative;
+  overflow:hidden;
+  transition: border-color .35s, box-shadow .35s, background .35s;
+  max-width: 100%;
+  width: auto;
+}
+.bubble-row.B .bub-content { text-align: right; }
+.bubble-row.B .bub { text-align: left; }
+
+.bub::before {
+  content:"";
+  position:absolute;
+  top:0; left:12%; right:12%; height:1px;
+  background:linear-gradient(90deg, transparent, rgba(80,40,120,.06), transparent);
+}
+
+/* Mode variants */
+.bubble-row.mode-racional .bub {
+  border-color: rgba(55,48,163,.18);
+  background: rgba(55,48,163,.05);
+}
+.bubble-row.mode-eco .bub {
+  border-color: rgba(154,52,18,.2);
+  background: rgba(154,52,18,.05);
+  font-weight: 600;
+}
+.bubble-row.mode-ganser .bub {
+  border-color: rgba(6,95,70,.18);
+  background: rgba(6,95,70,.05);
+}
+.bubble-row.mode-soliloquio .bub {
+  border-color: rgba(107,33,168,.2);
+  background: rgba(107,33,168,.05);
+  font-style: italic;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+}
+
+/* Tags */
+.tag {
+  display:inline-block;
+  font-family: var(--font-body);
+  font-size:8px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  padding:2px 6px;
+  border-radius:6px;
+  margin-top:4px;
+  font-weight:800;
+  border:1px solid;
+}
+.tag-racional   { background:rgba(55,48,163,.08);  border-color:rgba(55,48,163,.25);  color:#3730a3; }
+.tag-eco        { background:rgba(154,52,18,.07);  border-color:rgba(154,52,18,.25);  color:#9a3412; }
+.tag-ganser     { background:rgba(6,95,70,.07);    border-color:rgba(6,95,70,.25);    color:#065f46; }
+.tag-soliloquio { background:rgba(107,33,168,.07); border-color:rgba(107,33,168,.25); color:#6b21a8; }
+
+/* Bottom ornament */
+.dialogue-ornament {
+  width: 80px;
+  height: auto;
+  opacity: 0.35;
+  margin: 6px auto 0;
+  display: block;
+  animation: ornament-sway 10s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   CONTROL PANEL
+   ============================================================ */
+.control-panel-inner {
+  display:flex;
+  flex-direction:column;
+  height: 100%;
+  padding: 0;
+  overflow-y:auto;
+}
+.control-panel-inner::-webkit-scrollbar { width:3px; }
+.control-panel-inner::-webkit-scrollbar-thumb { background:rgba(80,40,120,.12); border-radius:2px; }
+
+.control-scroll {
+  padding: 22px 28px;
+  flex: 1;
+}
+
+/* Title area */
+.title-area {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 16px;
+  padding: 22px 24px 18px;
+}
+.title-area-bg {
+  position: absolute;
+  inset: 0; z-index: 0;
+}
+.title-area-bg img {
+  width:100%; height:100%; object-fit:cover;
+  filter: brightness(1.02) saturate(0.9);
+  opacity: 0.6;
+}
+.title-area-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,252,.45) 0%, rgba(255,255,252,.15) 50%, rgba(255,255,252,.4) 100%);
+}
+.title-area > *:not(.title-area-bg) {
+  position: relative;
+  z-index: 1;
+}
+
+h1 {
+  font-family: var(--font-display);
+  font-weight:700;
+  line-height:1.1;
+  margin-bottom:0;
+  color: var(--ink-dark);
+}
+.title-line-1 {
+  font-size: 30px;
+  display: block;
+  letter-spacing: -.01em;
+}
+.title-line-2 {
+  font-size: 18px;
+  display: block;
+  color: var(--ink-mid);
+  font-style: italic;
+  font-weight: 600;
+}
+.title-line-3 {
+  font-size: 36px;
+  display: block;
+  background: linear-gradient(110deg, #6b21a8 0%, #3730a3 45%, #0a5f90 80%, #065f46 100%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  letter-spacing: -.01em;
+}
+
+.title-ornament-img {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  width: 70px;
+  height: 70px;
+  opacity: 0.4;
+  animation: ornament-sway 8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Subtitle — BIGGER */
+.subtitle {
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  color: var(--ink-mid);
+  margin-bottom: 18px;
+  line-height: 1.7;
+  font-style: italic;
+}
+.subtitle em {
+  color: var(--ink-dark);
+  font-style: normal;
+  font-weight: 700;
+}
+
+/* Surrealist divider */
+.surreal-divider {
+  width: 100%;
+  height: 40px;
+  margin: 2px 0 10px;
+  object-fit: contain;
+  opacity: 0.6;
+}
+
+/* Section label */
+.section-label {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-dark);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-label::before,
+.section-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(80,40,120,.16), transparent);
+}
+
+/* Control cards */
+.controls { display:flex; flex-direction:column; gap:10px; margin-bottom:16px; }
+
+.control {
+  background: rgba(255,255,252,.6);
+  border: 1px solid rgba(80,40,120,.1);
+  border-radius: 16px;
+  padding: 12px 16px 14px;
+  position:relative;
+  overflow:hidden;
+  transition: border-color .3s, box-shadow .3s, transform .3s cubic-bezier(.2,.9,.3,1.2);
+}
+.control:hover {
+  border-color:rgba(80,40,120,.2);
+  transform:translateY(-1px);
+  box-shadow: 0 6px 20px rgba(60,30,80,.07);
+}
+
+/* Accent left bar */
+.control::after {
+  content:""; position:absolute;
+  left:0; top:12px; bottom:12px; width:3px;
+  border-radius:0 3px 3px 0;
+}
+.control.racional::after { background: var(--racional); box-shadow:0 0 8px rgba(55,48,163,.15); }
+.control.ecolalia::after { background: var(--ecolalia); box-shadow:0 0 8px rgba(154,52,18,.15); }
+.control.ganser::after   { background: var(--ganser);   box-shadow:0 0 8px rgba(6,95,70,.15); }
+
+.control .drip {
+  position: absolute; left: -1px; bottom: 8px;
+  width: 7px; height: 12px;
+  border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%;
+  animation: drip 3s ease-in-out infinite;
+}
+.control.racional .drip { background: var(--racional); box-shadow: 0 4px 6px rgba(55,48,163,.15); }
+.control.ecolalia .drip { background: var(--ecolalia); box-shadow: 0 4px 6px rgba(154,52,18,.15); animation-delay:-1s; }
+.control.ganser .drip   { background: var(--ganser);   box-shadow: 0 4px 6px rgba(6,95,70,.15);   animation-delay:-2s; }
+
+.control-header {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:2px;
+}
+.control-title {
+  display:flex; align-items:center; gap:7px;
+  font-weight:700; font-size:14px;
+  color: var(--ink-dark);
+}
+
+.dot {
+  width:9px; height:9px; border-radius:50%;
+  animation: glow-pulse 2.5s ease-in-out infinite, melt 5s ease-in-out infinite;
+}
+.dot.racional { background:var(--racional); box-shadow:0 0 6px rgba(55,48,163,.25); }
+.dot.ecolalia { background:var(--ecolalia); box-shadow:0 0 6px rgba(154,52,18,.25); }
+.dot.ganser   { background:var(--ganser);   box-shadow:0 0 6px rgba(6,95,70,.25); }
+
+.value {
+  font-weight:700; font-variant-numeric:tabular-nums;
+  font-size:14px; color:var(--ink-dark);
+  min-width:38px; text-align:right;
+}
+
+/* DARK description text */
+.control-desc {
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  color: var(--ink-desc);
+  line-height: 1.5;
+  margin: 2px 0 10px;
+  font-style: italic;
+}
+
+/* Sliders */
+input[type=range] {
+  -webkit-appearance:none;
+  width:100%; height:7px;
+  border-radius:999px;
+  outline:none; cursor:pointer; border:none;
+  transition: background .15s;
+  animation: track-breathe 4s ease-in-out infinite;
+}
+input[type=range]:hover {
+  animation: track-breathe 2s ease-in-out infinite;
+  filter: brightness(1.08);
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance:none;
+  width:22px; height:22px; border-radius:50%;
+  background: linear-gradient(145deg, #fff 0%, #e8e0f0 100%);
+  border:2.5px solid currentColor;
+  box-shadow:
+    0 2px 0 rgba(255,255,255,.8) inset,
+    0 0 0 3px rgba(80,40,120,.05),
+    0 3px 8px rgba(60,30,80,.18),
+    0 0 10px currentColor;
+  cursor:grab;
+  transition: transform .15s cubic-bezier(.2,.9,.3,1.4);
+  animation: thumb-morph 6s ease-in-out infinite, slider-glow 3s ease-in-out infinite;
+}
+input[type=range]:hover::-webkit-slider-thumb { transform:scale(1.18); }
+input[type=range]:active::-webkit-slider-thumb {
+  transform:scale(1.3); cursor:grabbing;
+  box-shadow: 0 0 16px currentColor, 0 0 28px currentColor;
+  animation: none; border-radius: 50%;
+}
+
+.control.racional input[type=range] { color:var(--racional);
+  background:linear-gradient(90deg, var(--racional) var(--fill,0%), rgba(80,40,120,.1) var(--fill,0%)); }
+.control.ecolalia input[type=range] { color:var(--ecolalia);
+  background:linear-gradient(90deg, var(--ecolalia) var(--fill,0%), rgba(80,40,120,.1) var(--fill,0%)); }
+.control.ganser input[type=range]   { color:var(--ganser);
+  background:linear-gradient(90deg, var(--ganser) var(--fill,0%), rgba(80,40,120,.1) var(--fill,0%)); }
+
+/* ============================================================
+   LEGEND & QUOTE — ENHANCED
+   ============================================================ */
+.legend {
+  background: rgba(255,255,252,.5);
+  border: 1px solid rgba(80,40,120,.08);
+  border-radius: 16px;
+  padding: 16px 20px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-mid);
+}
+.legend h3 {
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-dark);
+  margin-bottom: 8px;
+  font-style: italic;
+}
+.legend p {
+  margin: 0 0 6px;
+  color: var(--ink-mid);
+}
+
+/* Quote — prominent */
+.quote-section {
+  margin-top: 14px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.quote-ornament-img {
+  width: 55px; height: 55px;
+  flex-shrink: 0;
+  object-fit: contain;
+  opacity: 0.7;
+  filter: drop-shadow(0 2px 4px rgba(80,40,120,.1));
+  animation: ornament-sway 10s ease-in-out infinite;
+}
+.quote {
+  flex: 1;
+  padding: 14px 18px;
+  border-left: 3px solid var(--soliloquio);
+  background: rgba(107,33,168,.04);
+  border-radius: 0 12px 12px 0;
+  font-family: var(--font-display);
+  font-style: italic;
+}
+.quote .quote-text {
+  display: block;
+  font-size: 17px;
+  line-height: 1.75;
+  color: var(--ink-dark);
+  margin-bottom: 8px;
+  letter-spacing: .01em;
+}
+.quote .quote-author {
+  display: block;
+  font-size: 14.5px;
+  color: var(--soliloquio);
+  font-weight: 600;
+  font-style: normal;
+}
+
+
+</style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="bg-art" aria-hidden="true">
+  <img src="assets/light_bg.png" alt="">
+</div>
+<div class="nebula" aria-hidden="true">
+  <div class="n n1"></div>
+  <div class="n n2"></div>
+  <div class="n n3"></div>
+</div>
+<div class="surreal-particles" aria-hidden="true" id="particles"></div>
+
+<div class="app">
+
+  <!-- ======== DIALOGUE PANEL ======== -->
+  <div class="framed-panel">
+    <div class="panel-inner">
+
+
+      <div class="dialogue-panel-inner">
+        <div class="dialogue-header-art">
+          <img src="assets/header_light.png" alt="Dos rostros surrealistas conversando">
+        </div>
+        <div class="dialogue-content">
+          <div class="tabs">
+            <button class="tab active" data-view="transformado">Transformado</button>
+            <button class="tab" data-view="original">Original</button>
+          </div>
+          <p class="panel-label">Conversación · café, jueves</p>
+          <div class="dialogue" id="dialogue"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== CONTROL PANEL ======== -->
+  <div class="framed-panel">
+    <div class="panel-inner">
+
+
+      <div class="control-panel-inner">
+        <div class="control-scroll">
+
+          <!-- Title -->
+          <div class="title-area">
+            <div class="title-area-bg">
+              <img src="assets/title_bg2.png" alt="">
+            </div>
+            <h1>
+              <span class="title-line-1">El diálogo</span>
+              <span class="title-line-2">según</span>
+              <span class="title-line-3">André Breton</span>
+            </h1>
+          </div>
+
+          <p class="subtitle">
+            Una conversación corriente deviene <em>pensamiento parlante</em> cuando el control
+            racional cede su vigilancia. Ajusta las barras para desplazar el mismo diálogo
+            hacia la ecolalia, las respuestas laterales o el doble soliloquio surrealista.
+          </p>
+
+          <p class="section-label">Parámetros de transformación</p>
+
+          <div class="controls">
+            <div class="control racional" id="c-racional">
+              <div class="drip"></div>
+              <div class="control-header">
+                <div class="control-title">
+                  <span class="dot racional"></span>Control racional
+                </div>
+                <span class="value" id="v-racional">70%</span>
+              </div>
+              <p class="control-desc">Vigilancia del yo. Al 100% el diálogo permanece intacto.</p>
+              <input type="range" min="0" max="100" value="70" id="s-racional">
+            </div>
+
+            <div class="control ecolalia" id="c-ecolalia">
+              <div class="drip"></div>
+              <div class="control-header">
+                <div class="control-title">
+                  <span class="dot ecolalia"></span>Ecolalia
+                </div>
+                <span class="value" id="v-ecolalia">15%</span>
+              </div>
+              <p class="control-desc">«¿Qué edad tiene usted? — Usted.» Eco de la última palabra oída.</p>
+              <input type="range" min="0" max="100" value="15" id="s-ecolalia">
+            </div>
+
+            <div class="control ganser" id="c-ganser">
+              <div class="drip"></div>
+              <div class="control-header">
+                <div class="control-title">
+                  <span class="dot ganser"></span>Síntoma de Ganser
+                  <span style="font-weight:400;color:var(--ink-desc)">· respuestas laterales</span>
+                </div>
+                <span class="value" id="v-ganser">15%</span>
+              </div>
+              <p class="control-desc">«¿Cómo se llama? — Cuarenta y cinco casas.» Desplazamiento tangencial.</p>
+              <input type="range" min="0" max="100" value="15" id="s-ganser">
+            </div>
+          </div>
+
+          <div class="legend">
+            <h3>Cómo leer las transformaciones</h3>
+            <p><span class="tag tag-racional">racional</span>&ensp;Réplica original, atada al sentido del interlocutor.</p>
+            <p><span class="tag tag-eco">ecolalia</span>&ensp;Eco de la última palabra oída, sin filtro semántico.</p>
+            <p><span class="tag tag-ganser">ganser</span>&ensp;Respuesta lateral: fragmento desplazado hacia asociación imprevista.</p>
+            <p><span class="tag tag-soliloquio">soliloquio</span>&ensp;El hablante prosigue su propio monólogo interior.</p>
+
+            <div class="quote-section">
+              <div class="quote">
+                <span class="quote-text">«Cada uno prosigue simplemente su soliloquio… Los vocablos, las imágenes, se ofrecen
+                sólo como trampolines al espíritu del que escucha.»</span>
+                <span class="quote-author">— Breton, <em>Manifiesto del surrealismo</em> (1924)</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ============================================================
+   DATA
+   ============================================================ */
+const originalDialogue = [
+  { who:"A", text:"¿Qué tal el viaje de ayer a la costa?" },
+  { who:"B", text:"Muy cansador. Las carreteras estaban llenas de autos." },
+  { who:"A", text:"Yo tampoco pude dormir bien esta semana." },
+  { who:"B", text:"Deberíamos vernos para tomar un café el sábado." },
+  { who:"A", text:"Perfecto, conozco un lugar cerca de la plaza." },
+  { who:"B", text:"¿Traigo a mi hermana? Ella quería conocerte." },
+  { who:"A", text:"Claro, dile que venga. Tengo ganas de saludarla." },
+  { who:"B", text:"¿A las cinco te viene bien?" },
+  { who:"A", text:"A las cinco. No me olvidaré del paraguas esta vez." },
+  { who:"B", text:"¿Va a llover otra vez según el pronóstico?" },
+];
+
+const soliloquyA = [
+  "La luz del faro nunca dejaba de parpadear en la infancia.",
+  "Hay un hombre cortado en dos por la ventana.",
+  "Sobre el puente, el rocío con cabeza de gata se balanceaba.",
+  "Mi abuela decía que el mar tenía dientes pequeñísimos.",
+  "El azul de las rosas este verano me impresiona tan poco.",
+  "Algo a la izquierda, en mi firmamento adivinado, un vapor de sangre.",
+  "El pez soluble siempre vuelve al cuenco de la memoria.",
+  "¿Y si los relojes fueran en realidad plantas de interior?",
+];
+
+const soliloquyB = [
+  "Los leones eran frescos en la selva incendiada.",
+  "Una iglesia se erguía resonante como una campana.",
+  "El rubí del champaña cae en la boca de los que no beben.",
+  "Recuerdo el olor del pan y la profunda M de Memoria.",
+  "En el sueño de Rróse Sélavy hay un enano que sale de un pozo.",
+  "Los cefalópodos tienen más motivos que los cuadrúpedos para odiar el progreso.",
+  "Mi padre coleccionaba mapas de países que nunca existieron.",
+  "La tierra envuelta en su verdor me impresiona tan poco como un aparecido.",
+];
+
+const lateralPool = [
+  w => `Cuarenta y cinco ${pl(w)}.`,
+  w => `${cap(w)} sin dueño, y el martes adentro.`,
+  w => `Tres kilómetros de ${w}, si cabe.`,
+  w => `El ${w} se disuelve cuando llueve al revés.`,
+  w => `${cap(w)}, pero sin las consonantes.`,
+  w => `Dieciocho ${pl(w)} en el bolsillo izquierdo.`,
+  w => `Fue ${w}, o tal vez su contrario de mármol.`,
+  w => `${cap(w)} al norte, nadando hacia atrás.`,
+  w => `No, la ${w} era de otra persona que no nació.`,
+  w => `${cap(w)} en domingo no cuenta como ${w}.`,
+];
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function pl(word) {
+  word = word.toLowerCase().replace(/[.,;:¿?¡!]/g,"");
+  if (!word) return "cosas";
+  if (word.endsWith("s")) return word;
+  return /[aeiouáéíóú]$/.test(word) ? word+"s" : word+"es";
+}
+function cap(s) { return s ? s[0].toUpperCase()+s.slice(1) : s; }
+
+function lastHeardWord(text) {
+  const words = text.replace(/[.,;:¿?¡!"'()—…]/g,"").trim().split(/\s+/).filter(Boolean);
+  return words.length ? words[words.length-1].toLowerCase() : "eso";
+}
+
+function salientWord(text) {
+  const stop = new Set(["el","la","los","las","un","una","de","del","y","o","a","en","que","no","es","se","por","con","para","mi","tu","su","este","esta","esto","muy","más","menos","también","tampoco","como"]);
+  const words = text.replace(/[.,;:¿?¡!"']/g,"").trim().split(/\s+/);
+  const cands = words.filter(w => !stop.has(w.toLowerCase()) && w.length > 3);
+  const pool = cands.length ? cands : words;
+  return pool[Math.floor(Math.random()*pool.length)].toLowerCase();
+}
+
+function pickFrom(arr, used) {
+  const avail = arr.filter(x => !used.has(x));
+  const pool  = avail.length ? avail : arr;
+  const item  = pool[Math.floor(Math.random()*pool.length)];
+  used.add(item);
+  return item;
+}
+
+/* ============================================================
+   TRANSFORM
+   ============================================================ */
+function transform(dialogue, { racional, ecolalia, ganser }) {
+  const usedA = new Set(), usedB = new Set();
+  const out   = [];
+
+  dialogue.forEach((turn, idx) => {
+    const prev = idx > 0 ? out[idx-1] : null;
+    if (Math.random()*100 < racional) {
+      out.push({ ...turn, mode:"racional" }); return;
+    }
+    const rem   = 100 - racional;
+    const total = ecolalia + ganser + Math.max(0, 100 - ecolalia - ganser);
+    const wEco  = (ecolalia / total) * rem;
+    const wGan  = (ganser   / total) * rem;
+    const roll  = Math.random() * rem;
+
+    if (roll < wEco && prev) {
+      out.push({ ...turn, mode:"eco",
+        text: cap(lastHeardWord(prev.text)) + ".",
+        original: turn.text }); return;
+    }
+    if (roll < wEco + wGan && prev) {
+      const tmpl = lateralPool[Math.floor(Math.random()*lateralPool.length)];
+      out.push({ ...turn, mode:"ganser",
+        text: tmpl(salientWord(prev.text)),
+        original: turn.text }); return;
+    }
+    const stream = turn.who === "A" ? soliloquyA : soliloquyB;
+    const used   = turn.who === "A" ? usedA : usedB;
+    out.push({ ...turn, mode:"soliloquio", text: pickFrom(stream, used), original: turn.text });
+  });
+  return out;
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+const $ = id => document.getElementById(id);
+
+const AVATAR = {
+  A: `<img src="assets/face_a.png" alt="Rostro surrealista A">`,
+  B: `<img src="assets/face_b.png" alt="Rostro surrealista B">`,
+};
+
+const TAGS = {
+  racional:   `<span class="tag tag-racional">racional</span>`,
+  eco:        `<span class="tag tag-eco">ecolalia</span>`,
+  ganser:     `<span class="tag tag-ganser">ganser</span>`,
+  soliloquio: `<span class="tag tag-soliloquio">soliloquio</span>`,
+};
+
+const state = { racional:70, ecolalia:15, ganser:15, view:"transformado", transformed:null };
+
+function esc(s) {
+  return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function render() {
+  const el = $("dialogue");
+  el.innerHTML = "";
+  const turns = state.view === "original"
+    ? originalDialogue.map(t => ({ ...t, mode:"racional" }))
+    : (state.transformed || originalDialogue.map(t => ({ ...t, mode:"racional" })));
+
+  turns.forEach((turn, i) => {
+    const row = document.createElement("div");
+    row.className = `bubble-row ${turn.who} mode-${turn.mode}`;
+    row.style.setProperty("--delay", (i * 45) + "ms");
+    const label = turn.who === "A" ? "Interlocutor A" : "Interlocutor B";
+    const tag   = state.view === "transformado" ? (TAGS[turn.mode] || "") : "";
+    const align = turn.who === "B" ? "text-align:right" : "";
+    row.innerHTML = `
+      <div class="avatar">${AVATAR[turn.who]}</div>
+      <div class="bub-content">
+        <span class="who">${label}</span>
+        <div class="bub" style="${align}">${esc(turn.text)} ${tag}</div>
+      </div>`;
+    el.appendChild(row);
+  });
+}
+
+function regenerate() {
+  state.transformed = transform(originalDialogue, {
+    racional: state.racional, ecolalia: state.ecolalia, ganser: state.ganser,
+  });
+  render();
+}
+
+function setFill(id, v) {
+  $("c-"+id).style.setProperty("--fill", v+"%");
+  $("v-"+id).textContent = v+"%";
+}
+
+/* ============================================================
+   EVENTS
+   ============================================================ */
+let timer = null;
+function sched() { clearTimeout(timer); timer = setTimeout(regenerate, 180); }
+
+["racional","ecolalia","ganser"].forEach(k => {
+  const sl = $("s-"+k);
+  sl.addEventListener("input", e => { state[k] = +e.target.value; setFill(k, state[k]); sched(); });
+  sl.addEventListener("change", regenerate);
+  setFill(k, state[k]);
+});
+
+document.querySelectorAll(".tab").forEach(t =>
+  t.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+    t.classList.add("active");
+    state.view = t.dataset.view;
+    render();
+  })
+);
+
+/* Particles */
+function createParticles() {
+  const container = $("particles");
+  const symbols = ["👁️", "🌀", "🦋", "🌙", "✨", "🌹", "🔮"];
+  for (let i = 0; i < 8; i++) {
+    const p = document.createElement("div");
+    p.className = "particle";
+    p.textContent = symbols[i % symbols.length];
+    p.style.cssText = `
+      left:${Math.random()*100}%; top:${Math.random()*100}%;
+      --dx:${(Math.random()-.5)*120}px; --dy:${(Math.random()-.5)*120}px;
+      --rot:${Math.random()*360}deg;
+      animation-duration:${14+Math.random()*16}s;
+      animation-delay:${-Math.random()*18}s;
+      font-size:${14+Math.random()*10}px;
+    `;
+    container.appendChild(p);
+  }
+}
+
+createParticles();
+regenerate();
+</script>
+</body>
+</html>
