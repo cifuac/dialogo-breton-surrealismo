@@ -32,6 +32,32 @@
 
   --font-display: 'Cormorant Garamond', Georgia, serif;
   --font-body: 'Space Grotesk', -apple-system, sans-serif;
+
+  --mood-color: #6b21a8;
+  --mood-deep: #1a0a2e;
+  --mood-soft: rgba(107,33,168,.1);
+  --racional-fill: 70%;
+  --eco-fill: 15%;
+  --ganser-fill: 15%;
+  --automatismo-fill: 30%;
+  --frame-energy: .42;
+}
+
+body[data-dominant="racional"] {
+  --mood-color: var(--racional);
+  --mood-soft: rgba(55,48,163,.1);
+}
+body[data-dominant="eco"] {
+  --mood-color: var(--ecolalia);
+  --mood-soft: rgba(154,52,18,.1);
+}
+body[data-dominant="ganser"] {
+  --mood-color: var(--ganser);
+  --mood-soft: rgba(6,95,70,.1);
+}
+body[data-dominant="soliloquio"] {
+  --mood-color: var(--soliloquio);
+  --mood-soft: rgba(107,33,168,.11);
 }
 
 /* ============================================================
@@ -103,6 +129,9 @@ html, body {
   color: var(--ink);
   overflow: hidden;
 }
+body {
+  transition: background .5s ease, color .5s ease;
+}
 
 /* ============================================================
    BACKGROUND LAYERS
@@ -137,8 +166,36 @@ html, body {
 }
 .particle {
   position:absolute; opacity:0;
+  width: var(--size, 18px);
+  height: var(--size, 18px);
+  border: 1px solid color-mix(in srgb, var(--mood-color), transparent 24%);
+  border-radius: 54% 46% 48% 52% / 44% 58% 42% 56%;
+  background:
+    radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--mood-color), transparent 68%) 0 18%, transparent 19%),
+    radial-gradient(circle at 48% 52%, rgba(255,255,252,.54) 0 36%, transparent 37%);
   animation: particle-drift linear infinite;
   filter: drop-shadow(0 1px 4px rgba(80,40,120,.12));
+}
+.particle::before,
+.particle::after {
+  content: "";
+  position: absolute;
+  background: color-mix(in srgb, var(--mood-color), transparent 32%);
+}
+.particle::before {
+  width: 160%;
+  height: 1px;
+  left: -30%;
+  top: 50%;
+  transform: rotate(var(--slash, -18deg));
+}
+.particle::after {
+  width: 2px;
+  height: 70%;
+  left: 50%;
+  top: 15%;
+  border-radius: 999px;
+  opacity: .42;
 }
 
 /* ============================================================
@@ -165,15 +222,27 @@ html, body {
 /* The surrealist border frame overlay */
 .frame-overlay {
   position: absolute;
-  inset: -2px;
-  z-index: 10;
+  inset: -10px;
+  z-index: 4;
   pointer-events: none;
+  opacity: calc(.18 + (var(--frame-energy) * .22));
+  mix-blend-mode: multiply;
+  transform: scale(calc(1 + (var(--frame-energy) * .01)));
+  transition: opacity .45s ease, transform .45s ease, filter .45s ease;
 }
 .frame-overlay img {
   width: 100%; height: 100%;
   object-fit: fill;
-  opacity: 0.55;
-  filter: saturate(0.9);
+  filter: saturate(calc(.78 + (var(--frame-energy) * .65))) hue-rotate(calc((var(--frame-energy) * 14deg) - 7deg));
+}
+.dialogue-frame {
+  opacity: calc(.24 + (var(--frame-energy) * .22));
+  animation: ornament-sway 13s ease-in-out infinite;
+}
+.control-frame {
+  inset: -14px;
+  opacity: calc(.12 + (var(--frame-energy) * .14));
+  animation: ornament-sway 17s ease-in-out infinite reverse;
 }
 
 /* Inner content panel */
@@ -189,6 +258,22 @@ html, body {
   box-shadow:
     0 12px 40px -10px rgba(60,30,80,.1),
     0 4px 12px -4px rgba(60,30,80,.06);
+}
+.panel-inner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(135deg, var(--mood-soft), transparent 34%),
+    radial-gradient(circle at 92% 9%, color-mix(in srgb, var(--mood-color), transparent 88%) 0 18%, transparent 38%);
+  opacity: calc(.24 + (var(--frame-energy) * .28));
+  transition: opacity .45s ease, background .45s ease;
+}
+.panel-inner > * {
+  position: relative;
+  z-index: 1;
 }
 
 /* ============================================================
@@ -222,11 +307,29 @@ html, body {
 }
 
 .dialogue-content {
+  position: relative;
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
   padding: 8px 18px 14px;
+}
+.dialogue-content::before {
+  content: "";
+  position: absolute;
+  inset: 46px 10px 12px;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--mood-color), transparent 84%), transparent 28%, transparent 72%, color-mix(in srgb, var(--mood-color), transparent 88%)),
+    url("assets/automatic_conversation.png") center / cover no-repeat;
+  border-radius: 18px;
+  opacity: calc(.07 + (var(--frame-energy) * .08));
+  filter: saturate(.7);
+}
+.dialogue-content > * {
+  position: relative;
+  z-index: 1;
 }
 
 .panel-label {
@@ -509,6 +612,38 @@ h1 {
   font-weight: 700;
 }
 
+/* Surreal conversation image */
+.surreal-conversation {
+  position: relative;
+  min-height: 116px;
+  margin: 0 0 14px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(80,40,120,.1);
+  background: rgba(255,255,252,.52);
+  box-shadow: 0 10px 26px rgba(60,30,80,.06);
+}
+.surreal-conversation img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .82;
+  filter: saturate(calc(.82 + (var(--frame-energy) * .28))) contrast(.98) hue-rotate(calc((var(--frame-energy) * 8deg) - 4deg));
+  transform: scale(calc(1.01 + (var(--frame-energy) * .015)));
+  transition: filter .45s ease, transform .45s ease;
+}
+.surreal-conversation::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(255,255,252,.22), transparent 34%, rgba(255,255,252,.26)),
+    radial-gradient(circle at calc(28% + (var(--frame-energy) * 36%)) 48%, color-mix(in srgb, var(--mood-color), transparent 82%), transparent 28%);
+  pointer-events: none;
+}
+
 /* Surrealist divider */
 .surreal-divider {
   width: 100%;
@@ -585,6 +720,10 @@ h1 {
   display:flex; align-items:center; gap:7px;
   font-weight:700; font-size:14px;
   color: var(--ink-dark);
+}
+.ganser-note {
+  font-weight: 400;
+  color: var(--ink-desc);
 }
 
 .dot {
@@ -718,6 +857,103 @@ input[type=range]:active::-webkit-slider-thumb {
   font-style: normal;
 }
 
+@media (max-width: 980px) {
+  html, body {
+    height: auto;
+    min-height: 100%;
+    overflow: auto;
+  }
+  .app {
+    grid-template-columns: 1fr;
+    height: auto;
+    min-height: 100vh;
+    padding: 12px;
+  }
+  .framed-panel:first-child {
+    min-height: 72vh;
+  }
+  .dialogue-panel-inner {
+    min-height: 72vh;
+  }
+  .control-scroll {
+    padding: 20px;
+  }
+  .title-line-1 { font-size: 28px; }
+  .title-line-3 { font-size: 32px; }
+}
+
+@media (max-width: 640px) {
+  .app {
+    gap: 12px;
+    padding: 8px;
+  }
+  .dialogue-header-art {
+    height: 92px;
+  }
+  .dialogue-content {
+    padding: 8px 12px 12px;
+  }
+  .bubble-row,
+  .bubble-row.B {
+    gap: 7px;
+  }
+  .avatar {
+    width: 34px;
+    height: 34px;
+  }
+  .bub {
+    font-size: 12px;
+    padding: 8px 10px 7px;
+  }
+  .tabs {
+    border-radius: 10px;
+  }
+  .tab {
+    min-height: 38px;
+  }
+  .title-area {
+    padding: 18px 18px 16px;
+  }
+  .title-line-1 { font-size: 25px; }
+  .title-line-2 { font-size: 16px; }
+  .title-line-3 { font-size: 29px; }
+  .subtitle {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .control {
+    border-radius: 14px;
+    padding: 12px 13px 14px;
+  }
+  .control-header {
+    gap: 10px;
+  }
+  .control-title {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .ganser-note {
+    display: block;
+    width: 100%;
+    padding-left: 16px;
+  }
+  .legend {
+    padding: 14px;
+  }
+  .quote {
+    padding: 12px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
 
 </style>
 </head>
@@ -738,6 +974,9 @@ input[type=range]:active::-webkit-slider-thumb {
 
   <!-- ======== DIALOGUE PANEL ======== -->
   <div class="framed-panel">
+    <div class="frame-overlay dialogue-frame" aria-hidden="true">
+      <img src="assets/dialogue_frame.svg" alt="">
+    </div>
     <div class="panel-inner">
 
 
@@ -759,6 +998,9 @@ input[type=range]:active::-webkit-slider-thumb {
 
   <!-- ======== CONTROL PANEL ======== -->
   <div class="framed-panel">
+    <div class="frame-overlay control-frame" aria-hidden="true">
+      <img src="assets/control_frame.svg" alt="">
+    </div>
     <div class="panel-inner">
 
 
@@ -782,6 +1024,10 @@ input[type=range]:active::-webkit-slider-thumb {
             racional cede su vigilancia. Ajusta las barras para desplazar el mismo diálogo
             hacia la ecolalia, las respuestas laterales o el doble soliloquio surrealista.
           </p>
+
+          <div class="surreal-conversation" aria-hidden="true">
+            <img src="assets/automatic_conversation.png" alt="">
+          </div>
 
           <p class="section-label">Parámetros de transformación</p>
 
@@ -815,7 +1061,7 @@ input[type=range]:active::-webkit-slider-thumb {
               <div class="control-header">
                 <div class="control-title">
                   <span class="dot ganser"></span>Síntoma de Ganser
-                  <span style="font-weight:400;color:var(--ink-desc)">· respuestas laterales</span>
+                  <span class="ganser-note">· respuestas laterales</span>
                 </div>
                 <span class="value" id="v-ganser">15%</span>
               </div>
@@ -990,6 +1236,28 @@ function esc(s) {
   return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
+function updateMood() {
+  const rem = 100 - state.racional;
+  const ecoWeight = rem * (state.ecolalia / 100);
+  const ganserWeight = rem * (state.ganser / 100);
+  const soliloquioWeight = Math.max(0, rem - ecoWeight - ganserWeight);
+  const weights = {
+    racional: state.racional,
+    eco: ecoWeight,
+    ganser: ganserWeight,
+    soliloquio: soliloquioWeight,
+  };
+  const dominant = Object.entries(weights).sort((a,b) => b[1] - a[1])[0][0];
+  const root = document.documentElement;
+
+  document.body.dataset.dominant = dominant;
+  root.style.setProperty("--racional-fill", state.racional + "%");
+  root.style.setProperty("--eco-fill", Math.round(ecoWeight) + "%");
+  root.style.setProperty("--ganser-fill", Math.round(ganserWeight) + "%");
+  root.style.setProperty("--automatismo-fill", Math.round(soliloquioWeight) + "%");
+  root.style.setProperty("--frame-energy", (rem / 100).toFixed(2));
+}
+
 function render() {
   const el = $("dialogue");
   el.innerHTML = "";
@@ -1024,6 +1292,7 @@ function regenerate() {
 function setFill(id, v) {
   $("c-"+id).style.setProperty("--fill", v+"%");
   $("v-"+id).textContent = v+"%";
+  updateMood();
 }
 
 /* ============================================================
@@ -1051,18 +1320,17 @@ document.querySelectorAll(".tab").forEach(t =>
 /* Particles */
 function createParticles() {
   const container = $("particles");
-  const symbols = ["👁️", "🌀", "🦋", "🌙", "✨", "🌹", "🔮"];
   for (let i = 0; i < 8; i++) {
     const p = document.createElement("div");
     p.className = "particle";
-    p.textContent = symbols[i % symbols.length];
     p.style.cssText = `
       left:${Math.random()*100}%; top:${Math.random()*100}%;
       --dx:${(Math.random()-.5)*120}px; --dy:${(Math.random()-.5)*120}px;
       --rot:${Math.random()*360}deg;
+      --slash:${-30 + Math.random()*60}deg;
+      --size:${12+Math.random()*13}px;
       animation-duration:${14+Math.random()*16}s;
       animation-delay:${-Math.random()*18}s;
-      font-size:${14+Math.random()*10}px;
     `;
     container.appendChild(p);
   }
